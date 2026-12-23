@@ -513,9 +513,12 @@ function ModelLoad() {
 export default function Controls({
   turn = false,
   level = 3,
+  hint,
 }: {
   turn?: boolean;
   level?: number;
+  /** A short how-to line shown just below the pinned disclaimer, so the disclaimer never covers it. */
+  hint?: string;
 }) {
   const power = useDemo((s) => s.power);
   const load = useDemo((s) => s.load);
@@ -535,6 +538,7 @@ export default function Controls({
         <div className="fd-sticky">
           <Disclaimer />
         </div>
+        {hint && <p className="hud-sub fd-hint">{hint}</p>}
         <div className="fd-row">
           {power === "off" ? (
             <button className="fd-btn fd-btn--primary" onClick={powerOn}>

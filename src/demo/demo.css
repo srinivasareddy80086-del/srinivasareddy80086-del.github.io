@@ -116,8 +116,9 @@
 .fd-tinylist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .fd-tinylist li { display: flex; align-items: center; gap: 0.75rem; }
 .fd-tinylist img { width: 112px; height: auto; image-rendering: pixelated; border-radius: 2px; flex: none; }
-/* In the side panel, cover the panel's top padding too so nothing scrolls above the note. */
-.hud-panel .fd-sticky { top: -1.1rem; padding-top: 1.1rem; margin-top: -1.1rem; }
+/* In the side panel, cover the panel's top padding too so nothing scrolls above the note. The
+   negative margin only cancels the 0.6rem gap above the controls, so the note never covers the title. */
+.hud-panel .fd-sticky { top: -1.1rem; padding-top: 1.1rem; margin-top: -0.6rem; }
 @media (max-aspect-ratio: 1/1) {
   .hud-panel .fd-sticky { top: 44px; padding-top: 0.35rem; margin-top: -0.35rem; background: rgb(9, 13, 22); }
 }

@@ -304,6 +304,21 @@ export const portfolio = {
         { id: 'analysis', label: 'Analyze', text: 'An agent analyzes what was found.' },
         { id: 'response', label: 'Respond', text: 'An agent writes a structured, context-aware answer. LangGraph coordinates the agents.' },
       ] satisfies AgentStep[],
+      /**
+       * The project page's single "How it works" section: the summary points, the diagram and the
+       * four steps merged into one walk-through, with every fact from CONTENT_UPDATE.md kept.
+       */
+      howItWorks: {
+        lead: 'A RAG pipeline built with LangChain, FAISS and OpenAI GPT-4 answers in four steps.',
+        caption: 'How a question moves through the system',
+        coordinator: 'LangGraph coordinates the agents',
+        steps: [
+          { label: 'Understand', text: 'A financial question arrives in plain English, and an agent understands what is being asked.' },
+          { label: 'Search', text: 'An agent searches knowledge sources for financial information. LangChain and FAISS find content with similar meaning.' },
+          { label: 'Analyze', text: 'An agent analyzes what was found.' },
+          { label: 'Respond', text: 'An agent uses what was found to write a structured, context-aware answer.' },
+        ],
+      },
     },
     faceDetection: {
       slug: 'edge-ai-face-detection',

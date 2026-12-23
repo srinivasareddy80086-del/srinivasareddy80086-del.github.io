@@ -169,10 +169,14 @@
   border: 1px solid var(--panel-border); border-radius: 4px; padding: 0.5rem 1rem; font-size: 1rem;
 }
 .hud-slow {
-  position: absolute; top: calc(74px + var(--sat)); left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap;
-  align-items: center; justify-content: center; gap: 0.4rem 0.9rem; padding: 0.5rem 0.9rem; max-width: calc(100vw - 28px);
+  /* Placed by findSpot() in Hud.tsx in free space that touches no panel or menu. */
+  position: fixed; top: 0; left: 0; box-sizing: border-box; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: center; gap: 0.4rem 0.9rem; padding: 0.5rem 0.9rem; max-width: calc(100vw - 24px);
   background: var(--panel); border: 1px solid var(--panel-border); border-radius: 4px; z-index: 25;
 }
+/* No free space: the same notice sits inside the open panel, under its title. */
+.hud-slow--inline { position: static; max-width: none; justify-content: flex-start; background: rgba(143, 208, 255, 0.06); }
+.hud-panel__notice:empty { display: none; }
 .hud-fact, .hud-tour {
   position: absolute; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--panel-border);
   border-radius: 4px; padding: 0.7rem 1rem; max-width: min(540px, calc(100vw - 28px)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);

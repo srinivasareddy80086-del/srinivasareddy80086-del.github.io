@@ -1,5 +1,6 @@
 // Everything drawn in HTML over the 3D world: real text, real buttons, full keyboard use.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { portfolio, type DestinationId, type ExperienceId, type RoleId } from '../content/portfolio.ts'
 import { careerYears, PROOF_LABEL, proofsFor, relatedSkills, skillCount, years } from '../content/derived.ts'
 import { currentRole, useStore } from '../store.ts'
@@ -393,6 +394,7 @@ function Panel({ id, kicker, title, children, wide }: { id: string; kicker: Reac
         <h2 id={id} ref={heading} tabIndex={-1}>
           {title}
         </h2>
+        <div className="hud-panel__notice" />
         {children}
       </section>
       {!sheetOpen && (
@@ -604,8 +606,7 @@ function FaceDemoPanel() {
   const go = useStore((s) => s.go)
   return (
     <Panel id="face-demo-title" kicker={P.projects.faceDetection.short} title={P.faceDemo.title} wide>
-      <p className="hud-sub">Drag the board to turn it. Tap a part to learn what it does.</p>
-      <DemoControls turn />
+      <DemoControls turn hint="Drag the board to turn it. Tap a part to learn what it does." />
       <p className="hud-panel__actions">
         <button className="hud-link" onClick={() => go('chip-moon')}>
           Back to the chip moon
@@ -868,9 +869,27 @@ function SlowOffer() {
   const go = useStore((s) => s.go)
   const setSlowOffer = useStore((s) => s.setSlowOffer)
   const [dismissed, setDismissed] = useState(false)
-  if (!on || dismissed) return null
-  return (
-    <div className="hud-slow" role="status">
+  const box = useRef<HTMLDivElement>(null)
+  const [spot, setSpot] = useState<Spot | null>(null)
+  const shown = on && !dismissed
+  useEffect(() => {
+    if (!shown) return
+    // Panels open and close, the menu folds, the sheet slides and the window turns: look again often.
+    const place = () => {
+      const next = findSpot(box.current)
+      setSpot((prev) => (sameSpot(prev, next) ? prev : next))
+    }
+    place()
+    const timer = setInterval(place, 250)
+    addEventListener('resize', place)
+    return () => {
+      clearInterval(timer)
+      removeEventListener('resize', place)
+    }
+  }, [shown])
+  if (!shown) return null
+  const body = (
+    <>
       <span>This device is drawing the 3D scene slowly.</span>
       <button className="hud-btn hud-btn--primary" onClick={() => go('quick')}>
         Switch to Quick View
@@ -884,8 +903,85 @@ function SlowOffer() {
       >
         Keep 3D
       </button>
-    </div>
+    </>
   )
+  const inPanel = spot?.kind === 'panel' ? document.querySelector('.hud-panel:not(.is-closed) .hud-panel__notice') : null
+  return (
+    <>
+      {/* The floating notice; while it has no free space it stays hidden and is only measured. */}
+      <div
+        ref={box}
+        className="hud-slow"
+        role={inPanel ? undefined : 'status'}
+        aria-hidden={inPanel ? true : undefined}
+        style={
+          spot?.kind === 'float'
+            ? { left: spot.left, top: spot.top, width: spot.width }
+            : { visibility: 'hidden', pointerEvents: 'none' }
+        }
+      >
+        {body}
+      </div>
+      {inPanel &&
+        createPortal(
+          <div className="hud-slow hud-slow--inline" role="status">
+            {body}
+          </div>,
+          inPanel,
+        )}
+    </>
+  )
+}
+
+type Spot = { kind: 'float'; left: number; top: number; width: number } | { kind: 'panel' }
+const sameSpot = (a: Spot | null, b: Spot) =>
+  !!a && a.kind === b.kind && (a.kind === 'panel' || (b.kind === 'float' && a.left === b.left && a.top === b.top && a.width === b.width))
+
+/**
+ * Finds free space for the slow-device notice that touches no panel, menu or other control.
+ * Tries the gap between the menu and the panel, then the full width below the name; if neither
+ * is free, the notice goes inside the open panel.
+ */
+function findSpot(el: HTMLDivElement | null): Spot {
+  if (!el) return { kind: 'panel' }
+  const vw = innerWidth
+  const vh = innerHeight
+  const GAP = 12
+  const rect = (sel: string) => {
+    const n = document.querySelector(sel)
+    if (!n) return null
+    const r = n.getBoundingClientRect()
+    return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden' ? r : null
+  }
+  const menu = rect('.hud-menu')
+  const panel = rect('.hud-panel:not(.is-closed)')
+  const id = rect('.hud-id')
+  const top = rect('.hud-top')
+  const others = ['.hud-sheet__reopen', '.hud-tour', '.hud-fact', '.hud-hints', '.hud-stick'].map(rect)
+  const obstacles = [menu, panel, id, top, ...others].filter((r): r is DOMRect => !!r)
+  const below = (rs: (DOMRect | null)[], l: number, r: number) =>
+    Math.max(0, ...rs.filter((x): x is DOMRect => !!x && x.right > l && x.left < r).map((x) => x.bottom)) + GAP
+  const fits = (left: number, topPx: number, width: number) => {
+    Object.assign(el.style, { left: `${left}px`, top: `${topPx}px`, width: `${width}px` })
+    const b = el.getBoundingClientRect()
+    if (b.bottom > vh - GAP || b.right > vw - 4 || b.left < 4) return false
+    return !obstacles.some((o) => b.left < o.right + 4 && b.right > o.left - 4 && b.top < o.bottom + 4 && b.bottom > o.top - 4)
+  }
+  const tries: [number, number][] = []
+  // 1. The column between a menu on the left and a panel on the right.
+  const l1 = menu && menu.left < vw / 2 && menu.top < vh / 2 ? menu.right + GAP : GAP
+  const r1 = panel && panel.left > vw / 2 ? panel.left - GAP : vw - GAP
+  tries.push([l1, r1])
+  // 2. The whole width (phones: below the name, above the bottom sheet).
+  tries.push([GAP, vw - GAP])
+  for (const [l, r] of tries) {
+    const width = Math.min(r - l, 640)
+    if (width < 260) continue
+    const left = Math.round(l + (r - l - width) / 2)
+    const topPx = Math.round(below([id, top], left, left + width))
+    if (fits(left, topPx, width)) return { kind: 'float', left, top: topPx, width }
+  }
+  return { kind: 'panel' }
 }
 
 function FactCount() {

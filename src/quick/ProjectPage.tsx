@@ -1,11 +1,12 @@
 // A project's own shareable page (?project=<slug>). Plain and light like Quick View, never three.js.
 // Only the sections CONTENT_UPDATE.md supports: summary, how it works, architecture, stack and linked skills.
-// The four steps appear only for the Stock Market AI Assistant, as the file describes them.
+// The Stock Market AI Assistant explains itself once: its points, diagram and four steps are merged
+// into a single "How it works" section (portfolio.ts howItWorks).
 import { useEffect } from 'react'
 import { portfolio } from '../content/portfolio.ts'
 import { PROJECT_IDS, projectBySlug } from '../content/derived.ts'
 import { useStore } from '../store.ts'
-import { Evidence, LinkRow } from '../ui/Slots.tsx'
+import { ArchDiagram, Evidence, LinkRow } from '../ui/Slots.tsx'
 import { CopyEmail, DetailList, LinkedSkills, projectHref } from '../ui/Content.tsx'
 import { DEMO_HREF, ROOT } from '../route.ts'
 import './quick.css'
@@ -17,7 +18,7 @@ export default function ProjectPage({ slug, canOpen3D }: { slug: string; canOpen
   const other = p.projects[PROJECT_IDS.find((x) => x !== id)!]
   const openProject = useStore((s) => s.openProject)
   const go = useStore((s) => s.go)
-  const steps = 'steps' in pr ? pr.steps : null
+  const how = 'howItWorks' in pr ? pr.howItWorks : null
 
   useEffect(() => {
     document.title = `${pr.name} · ${p.person.name}`
@@ -82,27 +83,33 @@ export default function ProjectPage({ slug, canOpen3D }: { slug: string; canOpen
           )}
         </section>
 
-        <section aria-labelledby="pp-arch">
-          <h2 id="pp-arch">Architecture</h2>
-          <Evidence video={pr.video} arch={pr.architecture} title={pr.name} />
-        </section>
+        {how ? (
+          <section aria-labelledby="pp-how">
+            <h2 id="pp-how">How it works</h2>
+            {pr.video && <Evidence video={pr.video} arch={pr.architecture} title={pr.name} />}
+            <p className="qv-about">{how.lead}</p>
+            <ArchDiagram
+              title={pr.name}
+              arch={{
+                caption: how.caption,
+                lanes: [{ title: how.coordinator, steps: how.steps.map((s) => ({ label: s.label, detail: s.text })) }],
+                notes: [],
+              }}
+            />
+          </section>
+        ) : (
+          <>
+            <section aria-labelledby="pp-arch">
+              <h2 id="pp-arch">Architecture</h2>
+              <Evidence video={pr.video} arch={pr.architecture} title={pr.name} />
+            </section>
 
-        <section aria-labelledby="pp-how">
-          <h2 id="pp-how">How it works</h2>
-          <DetailList items={pr.points} className="qv-details" />
-          {steps && (
-            <>
-              <h3 className="qv-sub">The four steps</h3>
-              <ol className="qv-steps">
-                {steps.map((s) => (
-                  <li key={s.id}>
-                    <strong>{s.label}.</strong> {s.text}
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
-        </section>
+            <section aria-labelledby="pp-how">
+              <h2 id="pp-how">How it works</h2>
+              <DetailList items={pr.points} className="qv-details" />
+            </section>
+          </>
+        )}
 
         <section aria-labelledby="pp-stack">
           <h2 id="pp-stack">Stack</h2>
