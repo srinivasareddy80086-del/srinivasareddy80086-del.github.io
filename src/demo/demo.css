@@ -1,0 +1,123 @@
+/* Face detection demo: controls and results on a dark panel (3D view) or the simple 2D page. */
+.fd { display: flex; flex-direction: column; gap: 0.9rem; font-size: 1rem; line-height: 1.5; color: var(--text); }
+.fd p { margin: 0; }
+.fd a { color: var(--ice); text-underline-offset: 3px; }
+.fd-note {
+  border: 1px solid rgba(255, 179, 92, 0.45); border-radius: 4px; padding: 0.55rem 0.75rem;
+  background: rgba(255, 179, 92, 0.08); color: var(--text);
+}
+.fd-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.fd-btn {
+  min-height: 44px; padding: 0.4rem 0.95rem; border-radius: 4px; border: 1px solid var(--panel-border);
+  background: rgba(9, 13, 22, 0.6); color: var(--text); font: 500 1rem var(--font-body); cursor: pointer;
+}
+.fd-btn:hover:not(:disabled) { border-color: rgba(143, 208, 255, 0.5); }
+.fd-btn:disabled { opacity: 0.5; cursor: default; }
+.fd-btn--primary { background: var(--amber); border-color: var(--amber); color: #1a1206; font-weight: 600; }
+.fd-btn--primary:hover:not(:disabled) { background: #ffc27c; border-color: #ffc27c; }
+.fd-btn:focus-visible, .fd-chip:focus-visible, .fd-sample:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.fd-screen-read { color: var(--muted); }
+.fd-block { display: flex; flex-direction: column; gap: 0.45rem; }
+.fd-h { margin: 0; font: 600 1.05rem var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ice); }
+.fd-small { font-size: 1rem; color: var(--muted); }
+.fd-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 0.4rem; }
+.fd-sample {
+  display: flex; flex-direction: column; gap: 0.25rem; padding: 0.3rem; min-height: 44px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--panel-border); background: rgba(9, 13, 22, 0.6); color: var(--text); font: 500 0.95rem/1.25 var(--font-body); text-align: left;
+}
+.fd-sample img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; display: block; }
+.fd-sample.is-on { border-color: var(--ice); box-shadow: inset 0 0 0 1px var(--ice); }
+.fd-sample:disabled { opacity: 0.45; cursor: default; }
+.fd-result { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.7rem; border: 1px solid var(--panel-border); border-radius: 4px; background: rgba(4, 7, 13, 0.55); }
+.fd-photo { position: relative; line-height: 0; }
+.fd-photo img { width: 100%; height: auto; border-radius: 2px; }
+.fd-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fd-box { fill: none; stroke: var(--ice); }
+.fd-boxlabel { fill: var(--ice); font-family: var(--font-body); font-weight: 600; paint-order: stroke; stroke: #070a12; stroke-width: 3px; }
+.fd-answer { font-weight: 600; }
+.fd-faces { margin: 0; padding-left: 1.3rem; }
+.fd-error { color: var(--amber); }
+.fd-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.fd-chip {
+  min-height: 44px; padding: 0.3rem 0.75rem; border-radius: 4px; border: 1px solid var(--panel-border);
+  background: rgba(9, 13, 22, 0.6); color: var(--text); font: 500 0.95rem var(--font-body); cursor: pointer;
+}
+.fd-chip.is-on { border-color: var(--ice); color: var(--ice); }
+.fd-part { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.7rem; border-left: 2px solid var(--ice); background: rgba(143, 208, 255, 0.05); }
+.fd-part__name { font-weight: 600; }
+.fd-how__label {
+  display: inline-block; margin-right: 0.35rem; padding: 0 0.4rem; border-radius: 3px; font: 600 0.8rem/1.6 var(--font-head);
+  letter-spacing: 0.12em; text-transform: uppercase; color: #0b1019; background: var(--ice);
+}
+.fd-src { color: var(--muted); }
+.fd-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.25rem; }
+
+/* The simple 2D board page: board and controls side by side, stacked on narrow screens. */
+.fd-page {
+  min-height: 100dvh; background: var(--space); color: var(--text); font-family: var(--font-body);
+  padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) calc(1.5rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px));
+}
+.fd-page__top { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto 1rem; }
+.fd-page__top a { color: var(--ice); min-height: 44px; display: inline-flex; align-items: center; }
+.fd-page__name { font: 700 1.35rem var(--font-head); letter-spacing: 0.03em; color: var(--text); text-decoration: none; }
+.fd-page__nav { display: flex; gap: 1rem; }
+.fd-page h1 { font: 700 clamp(2rem, 5vw, 3rem)/1.05 var(--font-head); margin: 0 0 0.3rem; }
+.fd-page__kicker { font: 600 1rem var(--font-head); letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); margin: 0; }
+.fd-page__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; max-width: 1200px; margin: 0 auto; align-items: start; }
+.fd-page__board { position: sticky; top: 1rem; }
+.fd-page__panel { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 4px; padding: 1rem; }
+@media (max-width: 820px) {
+  .fd-page__grid { grid-template-columns: 1fr; }
+  .fd-page__board { position: static; }
+}
+.fd-board2d { width: 100%; height: auto; display: block; }
+.fd-board2d [data-part] { cursor: pointer; }
+.fd-board2d [data-part]:focus-visible { outline: none; }
+.fd-board2d [data-part]:focus-visible .fd-hit, .fd-board2d .is-on .fd-hit { stroke: var(--ice); stroke-width: 3; }
+.fd-hit { fill: transparent; stroke: transparent; }
+.fd-pad { fill: transparent; }
+
+/* The disclaimer stays in view while the panel scrolls, the camera included. */
+.fd-sticky { position: sticky; top: 0; z-index: 3; background: #0b0f18; padding: 0.35rem 0 0.25rem; margin-top: -0.35rem; }
+.fd-sample--wide { grid-column: span 2; }
+.fd-sample--wide img { aspect-ratio: 8 / 3; }
+.fd-btn--stop { border-color: var(--amber); color: var(--amber); font-weight: 600; }
+.fd-camrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
+.fd-load { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
+.fd-bar { width: 100%; height: 8px; border-radius: 4px; background: rgba(234, 240, 250, 0.12); overflow: hidden; }
+.fd-bar span { display: block; height: 100%; background: var(--ice); transition: width 0.2s; }
+.fd-settings { gap: 0.35rem; }
+.fd-slider { display: flex; flex-direction: column; gap: 0.2rem; }
+.fd-slider input { width: 100%; min-height: 44px; accent-color: var(--ice); }
+.fd-slider input:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.fd-point { fill: var(--ice); }
+.fd-live { background: #000; border-radius: 2px; overflow: hidden; }
+.fd-video { width: 100%; height: auto; display: block; }
+.fd-live.is-mirrored .fd-video { transform: scaleX(-1); }
+.fd-tag {
+  display: inline-block; margin-right: 0.45rem; padding: 0 0.4rem; border-radius: 3px; font: 600 0.8rem/1.6 var(--font-head);
+  letter-spacing: 0.12em; text-transform: uppercase; vertical-align: 0.1em;
+}
+.fd-tag--real { color: #0b1019; background: var(--ice); }
+.fd-tag--ill { color: var(--amber); border: 1px solid var(--amber); }
+.fd-measured { color: var(--text); }
+.fd-steps { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.3rem; }
+.fd-steplist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.fd-step {
+  min-height: 44px; padding: 0.3rem 0.6rem; border-radius: 4px; border: 1px solid var(--panel-border);
+  background: rgba(9, 13, 22, 0.6); color: var(--text); font: 500 1rem var(--font-body); cursor: pointer;
+}
+.fd-step.is-on { border-color: var(--ice); color: var(--ice); }
+.fd-step:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.fd-stepview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.fd-stepcanvas { width: 100%; max-width: min(320px, 72vw); aspect-ratio: 1; border-radius: 2px; background: #04070d; image-rendering: pixelated; }
+.fd-steptext { display: flex; flex-direction: column; gap: 0.35rem; }
+.fd-tiny { display: flex; flex-direction: column; gap: 0.4rem; }
+.fd-tinylist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.fd-tinylist li { display: flex; align-items: center; gap: 0.75rem; }
+.fd-tinylist img { width: 112px; height: auto; image-rendering: pixelated; border-radius: 2px; flex: none; }
+/* In the side panel, cover the panel's top padding too so nothing scrolls above the note. */
+.hud-panel .fd-sticky { top: -1.1rem; padding-top: 1.1rem; margin-top: -1.1rem; }
+@media (max-aspect-ratio: 1/1) {
+  .hud-panel .fd-sticky { top: 44px; padding-top: 0.35rem; margin-top: -0.35rem; background: rgb(9, 13, 22); }
+}

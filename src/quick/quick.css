@@ -1,0 +1,97 @@
+.qv {
+  min-height: 100%; background: #f5f6f8; color: #141922; font: 16px/1.6 var(--font-body);
+}
+.qv a { color: #1c5a8f; }
+.qv :focus-visible { outline: 2px solid #1c5a8f; }
+.qv-wrap { max-width: 980px; margin: 0 auto; padding: 0 1.25rem; }
+.qv-skip { position: absolute; left: -9999px; }
+.qv-skip:focus { left: 1rem; top: 1rem; background: #fff; padding: 0.4rem 0.8rem; z-index: 10; }
+.qv-top { background: #fff; border-bottom: 1px solid #e1e5eb; position: sticky; top: 0; z-index: 5; }
+.qv-top__row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 54px; flex-wrap: wrap; }
+.qv-top__name { font: 700 1.3rem/1 var(--font-head); letter-spacing: 0.02em; }
+.qv-top nav { display: flex; gap: 0 0.4rem; flex-wrap: wrap; font-size: 1rem; }
+.qv-top nav a { color: #39424f; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 0.35rem; }
+.qv-top nav a:hover { color: #1c5a8f; text-decoration: underline; }
+.qv-hero { padding: 3.2rem 0 2rem; }
+.qv-hero h1 { font: 700 clamp(2.6rem, 7vw, 4.4rem)/1 var(--font-head); margin: 0; letter-spacing: 0.01em; }
+.qv-headline { font-size: clamp(1.1rem, 2.4vw, 1.35rem); margin: 0.7rem 0 0.4rem; color: #232a35; font-weight: 500; }
+.qv-meta { color: #4d5666; margin: 0; }
+.qv-actions { display: flex; gap: 0.6rem; margin-top: 1.4rem; flex-wrap: wrap; }
+.qv-btn {
+  display: inline-block; border: 1px solid #b9c2cf; background: #fff; color: #141922; border-radius: 4px;
+  padding: 0.55rem 1.1rem; cursor: pointer; text-decoration: none; font-weight: 500;
+  min-height: 44px; display: inline-flex; align-items: center; font-size: 1rem;
+}
+.qv-btn:hover { border-color: #141922; }
+.qv-btn--primary { background: #141922; color: #fff; border-color: #141922; }
+.qv-btn--primary:hover { background: #2a3240; }
+.qv section { padding: 1.6rem 0; scroll-margin-top: 64px; }
+.qv h2 {
+  font: 600 1.5rem/1.2 var(--font-head); letter-spacing: 0.1em; text-transform: uppercase; color: #1c4f7c;
+  margin: 0 0 1rem; border-bottom: 1px solid #dfe4ea; padding-bottom: 0.4rem;
+}
+.qv h3 { margin: 0; font-size: 1.08rem; font-weight: 600; }
+.qv-list { display: grid; gap: 1rem; }
+.qv-card { background: #fff; border: 1px solid #e1e5eb; border-radius: 6px; padding: 1.2rem 1.3rem; }
+.qv-card ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.qv-card__head { display: flex; justify-content: space-between; gap: 0.3rem 1rem; flex-wrap: wrap; align-items: baseline; }
+.qv-at { font-weight: 500; color: #39424f; }
+.qv-when { color: #5b6474; font-size: 0.95rem; }
+.qv-projects { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.qv-projects .qv-card > * + * { margin-top: 0.7rem; }
+.qv-tag { color: #5b6474; margin: 0.15rem 0 0; }
+.qv-chips { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.qv-chips li { background: #eef2f6; border-radius: 3px; padding: 0.1rem 0.5rem; font-size: 0.85rem; color: #2d3542; }
+.qv-links { display: flex; gap: 1rem; }
+.qv-metrics { display: flex; gap: 1.4rem; flex-wrap: wrap; margin: 0.6rem 0 0; }
+.qv-metrics dt { font-size: 0.8rem; color: #5b6474; }
+.qv-metrics dd { margin: 0; font: 700 1.4rem/1.1 var(--font-head); }
+.qv-skills { display: grid; gap: 0.5rem; margin: 0; }
+.qv-skills div { display: grid; grid-template-columns: 15rem 1fr; gap: 1rem; background: #fff; border: 1px solid #e1e5eb; border-radius: 6px; padding: 0.6rem 1rem; }
+.qv-skills dt { font-weight: 600; }
+.qv-skills dd { margin: 0; color: #2d3542; }
+.qv-plain { padding-left: 1.2rem; margin: 0; display: grid; gap: 0.35rem; }
+.qv-contact { list-style: none; padding: 0; }
+.qv-foot { display: flex; justify-content: space-between; padding-top: 1.5rem; padding-bottom: 2.5rem; color: #5b6474; border-top: 1px solid #e1e5eb; margin-top: 1rem; }
+.qv-linkbtn { all: unset; cursor: pointer; color: #1c5a8f; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 640px) {
+  .qv-top__row { gap: 0; }
+  .qv-top nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; margin: 0 -0.35rem; scrollbar-width: none; }
+  .qv-top nav::-webkit-scrollbar { display: none; }
+  .qv-skills div { grid-template-columns: 1fr; gap: 0; }
+  .qv-hero { padding-top: 2rem; }
+}
+.qv-credits { font-size: 0.8rem; margin: 0.4rem 0 0; max-width: 60ch; }
+.qv-foot { align-items: flex-start; gap: 1rem; }
+
+/* Touch targets, notch and browser bars */
+.qv-links a, .qv-contact a, .qv-card a { display: inline-flex; align-items: center; min-height: 44px; }
+.qv-wrap { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+.qv-top { padding-top: env(safe-area-inset-top); }
+.qv-foot { padding-bottom: calc(2.5rem + env(safe-area-inset-bottom)); }
+.qv-notice {
+  margin: 1.2rem 0 0; background: #fff; border: 1px solid #cfd8e3; border-left: 3px solid #1c5a8f; border-radius: 6px;
+  padding: 0.9rem 1.1rem; display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; justify-content: space-between;
+}
+.qv-notice p { margin: 0; max-width: 60ch; }
+.qv-proof { list-style: none; margin: 0 0 0.6rem; padding: 0; color: #232a35; }
+.qv-proof li { display: inline-block; white-space: nowrap; }
+.qv-proof li:not(:last-child)::after { content: '|'; margin: 0 0.6rem; color: #9aa6b5; }
+@media (max-width: 640px) {
+  .qv-proof li { display: block; white-space: normal; }
+  .qv-proof li:not(:last-child)::after { content: none; }
+}
+
+/* Stage 3: full content */
+.qv-about { max-width: 46rem; color: #2d3542; margin: 0.6rem 0 0.6rem; }
+.qv-summary { margin: 0.5rem 0 0; color: #232a35; }
+.qv-sub { margin: 1.1rem 0 0; font: 600 0.95rem/1.2 var(--font-head); letter-spacing: 0.12em; text-transform: uppercase; color: #1c4f7c; }
+.qv .qv-details { margin: 0.4rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; }
+.qv-details strong { font-weight: 600; color: #1c2430; }
+.qv-linked { margin: 0.8rem 0 0; color: #4d5666; }
+.qv-linked strong { color: #232a35; font-weight: 600; }
+.qv-pagelink a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.qv-kicker { margin: 0; font: 600 1rem var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; color: #5b6474; }
+.qv-steps { padding-left: 1.4rem; margin: 0.4rem 0 0; display: grid; gap: 0.3rem; }
+.qv-project section h2 { margin-top: 0.4rem; }
+.qv-copy { margin-left: 0.5rem; }

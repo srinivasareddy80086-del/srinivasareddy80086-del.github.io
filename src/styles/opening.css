@@ -1,0 +1,89 @@
+/* The opening screen and the shared control styles. They live in the main bundle so the
+   name, headline, proof line and buttons paint before the 3D world has loaded. */
+/* Safe-area insets keep controls clear of notches, rounded corners and browser bars. */
+.world {
+  position: fixed; inset: 0; background: var(--space); color: var(--text); overflow: hidden;
+  --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px);
+  --edge: 14px;
+}
+
+/* Every control is at least 44px tall. */
+.hud-btn {
+  background: var(--panel); color: var(--text); border: 1px solid var(--panel-border); border-radius: 4px;
+  padding: 0.42rem 0.85rem; cursor: pointer; font-size: 0.95rem; font-weight: 500; letter-spacing: 0.02em;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: border-color 0.2s, background 0.2s;
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px;
+}
+.hud-btn:hover { border-color: rgba(143, 208, 255, 0.45); }
+.hud-btn--primary { background: var(--amber); color: #1a1206; border-color: var(--amber); font-weight: 600; }
+.hud-btn--primary:hover { background: #ffc27c; border-color: #ffc27c; }
+.hud-btn--lg { padding: 0.7rem 1.4rem; font-size: 1rem; min-height: 48px; }
+
+/* Opening screen: name, headline and proof within a second; the role choice is optional. */
+.opening { position: absolute; inset: 0; pointer-events: none; }
+.opening-name {
+  position: absolute; left: 0; right: 0; top: 30%; margin: 0; transform: translateY(-50%); pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; white-space: nowrap; text-align: center;
+  font-family: var(--font-head); font-weight: 700; letter-spacing: 0; color: var(--text);
+  text-shadow: 0 0 22px rgba(7, 10, 18, 0.95), 0 0 6px rgba(7, 10, 18, 0.9);
+  animation: none 3s linear both;
+}
+.opening-name.is-pending { font-size: clamp(3rem, 9vw, 7rem); line-height: 1; }
+.opening-name.is-settled { animation: none; opacity: 0; transition: opacity 0.4s; }
+.opening-body {
+  position: absolute; left: 0; right: 0; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+  padding: 0 calc(1rem + var(--sar)) var(--sab) calc(1rem + var(--sal)); animation: opening-body 0.45s 0.15s both;
+}
+.opening-body > * { pointer-events: auto; }
+@keyframes opening-body { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.opening-headline {
+  margin: 0; text-align: center; font-size: clamp(1.05rem, 2vw, 1.3rem); color: var(--text); max-width: 62ch;
+  background: rgba(7, 10, 18, 0.66); padding: 0.3rem 0.9rem; border-radius: 4px;
+}
+.opening-proof {
+  list-style: none; margin: 0; padding: 0.3rem 0.9rem; background: rgba(7, 10, 18, 0.66); border-radius: 4px;
+  color: var(--muted); font-size: 1rem; text-align: center; max-width: 100%;
+}
+/* Items stay whole; when the line wraps, a separator ends a line instead of starting one. */
+.opening-proof li { display: inline-block; white-space: nowrap; }
+.opening-proof li:not(:last-child)::after { content: '|'; margin: 0 0.7rem; color: rgba(143, 208, 255, 0.5); }
+.opening-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center; margin-top: 0.2rem; }
+.opening-actions .hud-btn { min-width: 13.5rem; justify-content: center; }
+.hud-btn--light { background: var(--text); color: #0b1019; border-color: var(--text); font-weight: 600; }
+.hud-btn--light:hover { background: #fff; border-color: #fff; }
+.opening-roles {
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.4rem 0.8rem 0.55rem;
+  background: rgba(7, 10, 18, 0.55); border-radius: 4px;
+}
+.opening-roles__label { font-size: 0.95rem; color: var(--muted); }
+.opening-roles ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
+.opening-role { font-size: 0.95rem; }
+/* The opening layer sits over the 3D world (or over plain space while it loads). */
+.opening-layer { background: none; pointer-events: none; z-index: 5; font: 400 16px/1.5 var(--font-body); }
+/* The name is on show from the first paint; once the eruption runs it hands over to the particles. */
+.opening-name.is-erupting { animation-name: opening-name-held; }
+@keyframes opening-name-held { 0%, 62% { opacity: 1; } 92%, 100% { opacity: 0; } }
+
+@media (max-aspect-ratio: 1/1) {
+  .opening-proof li { display: block; white-space: normal; }
+  .opening-proof li:not(:last-child)::after { content: none; }
+  .opening-actions { width: 100%; max-width: 26rem; }
+  .opening-actions .hud-btn { flex: 1 1 100%; min-width: 0; }
+  .opening-roles ul { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .opening-role { width: 100%; height: 100%; justify-content: center; text-align: center; line-height: 1.2; padding: 0.3rem 0.5rem; }
+  .opening-roles { width: 100%; max-width: 26rem; }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1001/1000) {
+  .opening-body { gap: 0.45rem; }
+  .opening-headline, .opening-proof { padding: 0.15rem 0.7rem; font-size: 1rem; }
+  .opening-roles { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 0.25rem 0.6rem; }
+  .opening-roles__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .opening-roles ul { flex-wrap: nowrap; }
+  .opening-actions .hud-btn--lg { min-height: 44px; padding: 0.4rem 1.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-body { animation: none; }
+}

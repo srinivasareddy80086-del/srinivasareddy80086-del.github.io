@@ -1,0 +1,29 @@
+# Private / source material: never commit
+private/
+audio-source/
+*.docx
+*.doc
+*.pdf.private
+
+node_modules/
+dist/
+.DS_Store
+*.log
+.vite/
+.env*
+
+# Owner's private brief, facts and working notes: kept off the public repository
+PORTFOLIO_PROMPT.md
+CONTENT_UPDATE.md
+CLAUDE.md
+.claude/
+
+# Certificates, keys, backups and review material
+*.key
+*.crt
+*.pem
+*.p12
+*.srl
+my-portfolio-https/
+my-portfolio-backups/
+my-portfolio-review/
