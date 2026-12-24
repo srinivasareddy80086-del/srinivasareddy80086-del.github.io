@@ -316,7 +316,11 @@
   .hud-top { gap: 6px; }
   .hud-top .hud-btn { padding: 0.2rem 0.6rem; }
   .hud-volume { display: none; }
-  .hud-menu { top: calc(60px + var(--sat)); width: min(270px, 36vw); max-height: calc(100dvh - 70px - var(--sat) - var(--sab)); }
+  /* Start below the name box, which can wrap to three lines here (--id-bottom is measured in Hud.tsx). */
+  .hud-menu {
+    --menu-top: max(calc(60px + var(--sat)), calc(var(--id-bottom, 0px) + 8px));
+    top: var(--menu-top); width: min(270px, 36vw); max-height: calc(100dvh - var(--menu-top) - 10px - var(--sab));
+  }
   .hud-panel, .hud-panel--wide {
     top: calc(60px + var(--sat)); width: min(420px, 52vw); max-height: calc(100dvh - 68px - var(--sat) - var(--sab)); padding: 0.8rem 1rem 1rem;
   }

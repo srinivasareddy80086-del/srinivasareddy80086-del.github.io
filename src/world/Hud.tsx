@@ -1026,15 +1026,33 @@ export default function Hud() {
     return () => window.removeEventListener('keydown', onKey)
   }, [go, setMoon, resume])
 
+  // Where the name box ends, so short landscape screens can start the menu below it (hud.css).
+  const nameBox = useRef<HTMLDivElement>(null)
+  const hudRoot = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = nameBox.current
+    const root = hudRoot.current
+    if (!box || !root) return
+    const mark = () => root.style.setProperty('--id-bottom', `${Math.ceil(box.getBoundingClientRect().bottom)}px`)
+    mark()
+    const ro = new ResizeObserver(mark)
+    ro.observe(box)
+    addEventListener('resize', mark)
+    return () => {
+      ro.disconnect()
+      removeEventListener('resize', mark)
+    }
+  }, [scene])
+
   return (
-    <div className="hud">
+    <div className="hud" ref={hudRoot}>
       <TopButtons />
       {/* The opening screen itself is drawn by App (ui/Opening.tsx), before and during the eruption. */}
       {scene === 'eruption' ? null : scene === 'mission' ? (
         <MissionOverlay />
       ) : (
         <>
-          <div className="hud-id">
+          <div className="hud-id" ref={nameBox}>
             <span className="hud-id__name">{P.person.name}</span>
             <span className="hud-id__role">{P.person.headline}</span>
           </div>
